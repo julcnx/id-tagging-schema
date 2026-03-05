@@ -1,6 +1,6 @@
 {
     "key": "maxweight",
-    "type": "combo",
+    "type": "measurement",
     "label": "{maxweight}",
     "snake_case": false,
     "prerequisiteTag": {
@@ -14,5 +14,10 @@
         "exclude": [
             "fr"
         ]
+    },
+    "measurement": {
+        "dimension": "mass",
+        "usage": "default",
+        "impliedUnit": "tonne"
     }
 }

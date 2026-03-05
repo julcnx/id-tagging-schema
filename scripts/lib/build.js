@@ -19,10 +19,17 @@ const categorySchema = require('../../schemas/preset_category.json');
 const defaultsSchema = require('../../schemas/preset_defaults.json');
 const deprecatedSchema = require('../../schemas/deprecated.json');
 const discardedSchema = require('../../schemas/discarded.json');
+const unitsSchema = require('../../schemas/auto-generated/unit-types.json');
+const dimensionSchema = require('../../schemas/auto-generated/dimension.json');
+const usageSchema = require('../../schemas/auto-generated/usage.json');
 
 let _currBuild = null;
 
 const jsonschema = new Validator();
+jsonschema.addSchema(fieldSchema);
+jsonschema.addSchema(unitsSchema);
+jsonschema.addSchema(dimensionSchema);
+jsonschema.addSchema(usageSchema);
 
 function validateData(options) {
   const START = '🔬  ' + styleText('yellow', 'Validating schema...');
@@ -80,7 +87,7 @@ function buildDist(options) {
     });
 }
 
-function processData(options, type) {
+export function getDefaultOptions(options) {
   if (!options) options = {};
   options = Object.assign({
     inDirectory: 'data',
@@ -93,7 +100,15 @@ function processData(options, type) {
     processPresets: null,
     listReusedIcons: false
   }, options);
+  return options;
+}
 
+/**
+ * @param {Options} options
+ * @param {'build-interim' | 'build-dist' | 'validate'} type
+ */
+function processData(options, type) {
+  options = getDefaultOptions(options);
   const dataDir = './' + options.inDirectory;
 
   // Translation strings
@@ -114,6 +129,11 @@ function processData(options, type) {
   const discarded = read(dataDir + '/discarded.json');
   if (discarded) {
     validateSchema(dataDir + '/discarded.json', discarded, discardedSchema);
+  }
+
+  const units = read(dataDir + '/units.json');
+  if (units) {
+    validateSchema(dataDir + '/units.json', units, unitsSchema);
   }
 
   let categories = generateCategories(dataDir, tstrings);
@@ -184,6 +204,7 @@ function processData(options, type) {
   if (defaults) fs.writeFileSync(distDir + '/preset_defaults.json', JSON.stringify(defaults, null, 4));
   if (deprecated) fs.writeFileSync(distDir + '/deprecated.json', JSON.stringify(deprecated, null, 4));
   if (discarded) fs.writeFileSync(distDir + '/discarded.json', JSON.stringify(discarded, null, 4));
+  if (units) fs.writeFileSync(distDir + '/units.json', JSON.stringify(units, null, 4));
 
   expandTStrings(tstrings);
   let translationsForJson = {};
@@ -201,6 +222,7 @@ function processData(options, type) {
     minifyJSON(distDir + '/preset_defaults.json', distDir + '/preset_defaults.min.json'),
     minifyJSON(distDir + '/deprecated.json', distDir + '/deprecated.min.json'),
     minifyJSON(distDir + '/discarded.json', distDir + '/discarded.min.json'),
+    minifyJSON(distDir + '/units.json', distDir + '/units.min.json'),
     minifyJSON(distDir + '/translations/' + sourceLocale + '.json', distDir + '/translations/' + sourceLocale + '.min.json'),
     generateTypeDefs(distDir),
   ];
@@ -258,7 +280,7 @@ function generateCategories(dataDir, tstrings) {
 }
 
 
-function generateFields(dataDir, tstrings, searchableFieldIDs, references) {
+export function generateFields(dataDir, tstrings, searchableFieldIDs, references) {
   let fields = {};
 
   fs.globSync(dataDir + '/fields/**/*.json', {

@@ -4,6 +4,7 @@ import fetch from 'node-fetch';
 import { load as loadYaml } from 'js-yaml';
 import { transifexApi } from '@transifex/api';
 import { dereferencedTranslatableContent } from './references.js';
+import { getExternalTranslations } from './units.js';
 
 export function expandTStrings(tstrings) {
   const presets = tstrings.presets || {};
@@ -221,6 +222,8 @@ function fetchTranslations(options, references) {
       }
       let obj = {};
       obj[code] = allStrings[code] || {};
+      Object.assign(obj[code], getExternalTranslations(code, options));
+
       fs.writeFileSync(`${outDir}/${code}.json`, JSON.stringify(obj, null, 4));
       fs.writeFileSync(`${outDir}/${code}.min.json`, JSON.stringify(obj));
     }

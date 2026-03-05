@@ -35,6 +35,12 @@
                 "data/preset_defaults.json"
             ],
             "url": "./schemas/preset_defaults.json"
+        },
+        {
+            "fileMatch": [
+                "data/units.json"
+            ],
+            "url": "./schemas/auto-generated/units-file.json"
         }
     ],
     "files.exclude": {
